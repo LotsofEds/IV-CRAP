@@ -56,6 +56,7 @@
     <Compile Include="BrokeAndOnTheRun.cs" />
     <Compile Include="BrucieCarService.cs" />
     <Compile Include="BuffedPeds.cs" />
+    <Compile Include="Carmageddon.cs" />
     <Compile Include="FoodItems.cs" />
     <Compile Include="FoodMenu.cs" />
     <Compile Include="Helpers\GenHelp.cs" />

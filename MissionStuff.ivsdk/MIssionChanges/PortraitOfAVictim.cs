@@ -191,7 +191,7 @@ namespace MissionStuff.ivsdk.MissionChanges
             if (NativeGame.IsScriptRunning("cia2"))
             {
                 missionStart = true;
-
+                
                 if (missionStage < 14)
                 {
                     if (IS_PLAYER_CONTROL_ON(Main.PlayerIndex))
@@ -282,13 +282,19 @@ namespace MissionStuff.ivsdk.MissionChanges
                 }
                 else if (pModel == GET_HASH_KEY("m_m_gru2_lo_02"))
                 {
-                    allEnemiesDead = true;
-                    if (!IS_CHAR_INJURED(pedHandle))
+                    if (IS_PED_IN_COMBAT(pedHandle))
+                        combatStart = true;
+
+                    if (combatStart)
                     {
-                        allEnemiesDead = false;
-                        if (!DOES_CHAR_EXIST(currAlivePed) || IS_CHAR_INJURED(currAlivePed))
-                            currAlivePed = pedHandle;
-                        break;
+                        allEnemiesDead = true;
+                        if (!IS_CHAR_INJURED(pedHandle))
+                        {
+                            allEnemiesDead = false;
+                            if (!DOES_CHAR_EXIST(currAlivePed) || IS_CHAR_INJURED(currAlivePed))
+                                currAlivePed = pedHandle;
+                            break;
+                        }
                     }
                 }
             }
@@ -395,9 +401,6 @@ namespace MissionStuff.ivsdk.MissionChanges
 
                 else
                 {
-                    if (IS_PED_IN_COMBAT(pedList[i]))
-                        combatStart = true;
-
                     if (missionStage != 14)
                     {
                         SET_CHAR_COLLISION(pedList[i], false);
@@ -550,8 +553,8 @@ namespace MissionStuff.ivsdk.MissionChanges
                 SET_CAR_ON_GROUND_PROPERLY(playerCar);
 
                 soundID = GET_SOUND_ID();
-                PLAY_SOUND_FROM_POSITION(soundID, "AMBIENT_HORNS_REGULAR_SIRENS_COP_SIREN_LOOP", 744.088f, 616.143f, 10.124f);
-
+                PLAY_SOUND_FROM_POSITION(soundID, "AMBIENT_HORNS_REGULAR_SIRENS_COP_SIREN_LOOP", 1094.088f, 621.143f, 38.124f);
+                
                 DO_SCREEN_FADE_IN(1000);
                 GET_GAME_TIMER(out fTimer);
 
@@ -590,7 +593,7 @@ namespace MissionStuff.ivsdk.MissionChanges
             else if (missionStage == 7 && Main.gTimer > fTimer + 5000)
             {
                 STOP_SOUND(soundID);
-                RELEASE_SOUND_ID(soundID);
+
                 SET_CAR_COORDINATES(playerCar, 1108.428f, 384.504f, 29.378f);
                 SET_CAR_FORWARD_SPEED(playerCar, 10);
                 ATTACH_CAM_TO_VEHICLE(cam1, playerCar);
@@ -650,6 +653,7 @@ namespace MissionStuff.ivsdk.MissionChanges
             // Attackers shoot at player car.
             else if (missionStage == 8 && Main.gTimer > fTimer + 500)
             {
+                PLAY_SOUND_FRONTEND(soundID, "PHONE_PRESS_KEY_SPEED");
                 _TASK_SHOOT_AT_CHAR(attackPeds[1], Main.PlayerHandle, 1000, (int)5);
 
                 CREATE_OBJECT_NO_OFFSET(GET_HASH_KEY("cj_mobile_hand_1"), 0, 0, 0, out phoneProp, true);
@@ -672,6 +676,9 @@ namespace MissionStuff.ivsdk.MissionChanges
             // Player brings down phone.
             else if (missionStage == 10 && Main.gTimer > fTimer + 250)
             {
+                PLAY_SOUND_FRONTEND(soundID, "FRONTEND_GAME_PHONE_DIAL_HANG_UP");
+
+                CANCEL_CURRENTLY_PLAYING_AMBIENT_SPEECH(Main.PlayerHandle);
                 IVText.TheIVText.ReplaceTextOfTextLabel("TM_2_29", "~s~Dimayev has returned with ~r~reinforcements, ~s~make him regret that decision.");
                 SAY_AMBIENT_SPEECH(Main.PlayerHandle, "IN_COVER_DODGE_BULLETS", true, false, 0);
                 SET_CHAR_ANIM_CURRENT_TIME(Main.PlayerHandle, "cellphone", "cellphone_text", 0.8f);
@@ -681,6 +688,8 @@ namespace MissionStuff.ivsdk.MissionChanges
             // Delete phone prop then wait for cam to interp.
             else if (missionStage == 11 && Main.gTimer > fTimer + 500)
             {
+                RELEASE_SOUND_ID(soundID);
+
                 DELETE_OBJECT(ref phoneProp);
                 GET_GAME_TIMER(out fTimer);
                 missionStage++;

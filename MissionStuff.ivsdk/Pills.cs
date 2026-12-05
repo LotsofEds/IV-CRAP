@@ -26,6 +26,7 @@ namespace MissionStuff.ivsdk
     internal class Pills
     {
         // IniShit
+        private static bool buyWanted;
         private static int doseTick;
         private static int doseCooldown;
 
@@ -135,6 +136,7 @@ namespace MissionStuff.ivsdk
             LoadPillSettings();
             LoadPharmSettings();
 
+            buyWanted = settings.GetBoolean("PILLS", "BuyWhenWanted", false);
             doseTick = settings.GetInteger("PILLS", "DoseCooldownTick", 1200);
             doseCooldown = settings.GetInteger("PILLS", "InitialCooldown", 30000);
 
@@ -317,84 +319,95 @@ namespace MissionStuff.ivsdk
                 if (LOCATE_CHAR_ON_FOOT_3D(Main.PlayerHandle, pharmData[i].Location.X, pharmData[i].Location.Y, pharmData[i].Location.Z, 1.0f, 1.0f, 1.0f, true) || inMenu)
                 {
                     isAtPharm = true;
-                    if (!IS_THIS_HELP_MESSAGE_BEING_DISPLAYED("TM_2_20") && !IS_THIS_HELP_MESSAGE_BEING_DISPLAYED("TM_1_5") && !inMenu)
+                    if (IS_WANTED_LEVEL_GREATER(Main.PlayerIndex, 0) && !buyWanted)
                     {
-                        IVText.TheIVText.ReplaceTextOfTextLabel("TM_2_20", "~s~Press ~INPUT_PICKUP~ to buy pills.");
-                        PRINT_HELP_FOREVER("TM_2_20");
+                        if (!IS_THIS_HELP_MESSAGE_BEING_DISPLAYED("TM_2_20") && !IS_THIS_HELP_MESSAGE_BEING_DISPLAYED("TM_1_5") && !inMenu)
+                        {
+                            IVText.TheIVText.ReplaceTextOfTextLabel("TM_2_20", "~s~Lose your wanted level.");
+                            PRINT_HELP_FOREVER("TM_2_20");
+                        }
                     }
-                    if (IS_CONTROL_JUST_PRESSED(0, (int)GameKey.Action) || IS_CONTROL_JUST_PRESSED(2, (int)GameKey.Action))
+
+                    else
                     {
-                        pillIndex = 0;
-                        inMenu = !inMenu;
+                        if (!IS_THIS_HELP_MESSAGE_BEING_DISPLAYED("TM_2_20") && !IS_THIS_HELP_MESSAGE_BEING_DISPLAYED("TM_1_5") && !inMenu)
+                        {
+                            IVText.TheIVText.ReplaceTextOfTextLabel("TM_2_20", "~s~Press ~INPUT_PICKUP~ to buy pills.");
+                            PRINT_HELP_FOREVER("TM_2_20");
+                        }
+                        if (IS_CONTROL_JUST_PRESSED(0, (int)GameKey.Action) || IS_CONTROL_JUST_PRESSED(2, (int)GameKey.Action))
+                        {
+                            pillIndex = 0;
+                            inMenu = !inMenu;
+                            if (inMenu)
+                            {
+                                CLEAR_HELP();
+                                SET_PLAYER_CONTROL(Main.PlayerIndex, false);
+                            }
+                            else
+                            {
+                                CLEAR_HELP();
+                                SET_PLAYER_CONTROL(Main.PlayerIndex, true);
+                            }
+                        }
+
                         if (inMenu)
                         {
-                            CLEAR_HELP();
-                            SET_PLAYER_CONTROL(Main.PlayerIndex, false);
-                        }
-                        else
-                        {
-                            CLEAR_HELP();
-                            SET_PLAYER_CONTROL(Main.PlayerIndex, true);
-                        }
-                    }
-
-                    if (inMenu)
-                    {
-                        if (!IS_THIS_HELP_MESSAGE_BEING_DISPLAYED("TM_1_5") && !IS_THIS_HELP_MESSAGE_BEING_DISPLAYED("TM_2_20") && !IS_THIS_HELP_MESSAGE_BEING_DISPLAYED("TM_2_21") && !IS_THIS_HELP_MESSAGE_BEING_DISPLAYED("TM_2_22"))
-                        {
                             IVText.TheIVText.ReplaceTextOfTextLabel("TM_1_5", "~s~Use ~PAD_LEFT~ and ~PAD_RIGHT~ to browse pills. ~n~~s~Press ~INPUT_PICKUP~ to cancel. ~n~~s~Press ~INPUT_FRONTEND_ACCEPT~ to buy. ~n~~g~" + pillData[pillIndex].Name + " $" + pillData[pillIndex].Price.ToString() + " ~n~~s~Currently have " + pillData[pillIndex].Count.ToString());
-                            PRINT_HELP_FOREVER("TM_1_5");
-                        }
+                            if (!IS_THIS_HELP_MESSAGE_BEING_DISPLAYED("TM_1_5") && !IS_THIS_HELP_MESSAGE_BEING_DISPLAYED("TM_2_20") && !IS_THIS_HELP_MESSAGE_BEING_DISPLAYED("TM_2_21") && !IS_THIS_HELP_MESSAGE_BEING_DISPLAYED("TM_2_22"))
+                                PRINT_HELP_FOREVER("TM_1_5");
 
-                        if (IS_CONTROL_JUST_PRESSED(0, (int)GameKey.NavEnter) || IS_CONTROL_JUST_PRESSED(2, (int)GameKey.NavEnter))
-                        {
-                            STORE_SCORE(Main.PlayerIndex, out uint pMoney);
-                            if (pMoney >= pillData[pillIndex].Price && pillData[pillIndex].Count < pillData[pillIndex].MaxAmount)
+                            if (IS_CONTROL_JUST_PRESSED(0, (int)GameKey.NavEnter) || IS_CONTROL_JUST_PRESSED(2, (int)GameKey.NavEnter))
                             {
-                                ADD_SCORE(Main.PlayerIndex, -pillData[pillIndex].Price);
-                                pillData[pillIndex].Count++;
+                                STORE_SCORE(Main.PlayerIndex, out uint pMoney);
+                                if (pMoney >= pillData[pillIndex].Price && pillData[pillIndex].Count < pillData[pillIndex].MaxAmount)
+                                {
+                                    ADD_SCORE(Main.PlayerIndex, -pillData[pillIndex].Price);
+                                    pillData[pillIndex].Count++;
+                                }
+                                else if (pillData[pillIndex].Count >= pillData[pillIndex].MaxAmount)
+                                {
+                                    CLEAR_HELP();
+                                    IVText.TheIVText.ReplaceTextOfTextLabel("TM_2_21", "~s~~r~You cannot carry any more pills!");
+                                    PRINT_HELP("TM_2_21");
+                                }
+                                else if (pMoney < pillData[pillIndex].Price)
+                                {
+                                    CLEAR_HELP();
+                                    IVText.TheIVText.ReplaceTextOfTextLabel("TM_2_22", "~s~~r~You don't have enough money!");
+                                    PRINT_HELP("TM_2_22");
+                                }
                             }
-                            else if (pillData[pillIndex].Count >= pillData[pillIndex].MaxAmount)
+
+                            else if (IS_CONTROL_JUST_PRESSED(2, (int)GameKey.NavLeft))
                             {
+                                if (IS_THIS_HELP_MESSAGE_BEING_DISPLAYED("TM_2_21") || IS_THIS_HELP_MESSAGE_BEING_DISPLAYED("TM_2_22"))
+                                    CLEAR_HELP();
+                                if (pillIndex > 0)
+                                    pillIndex--;
+                                else
+                                    pillIndex = pillData.Count - 1;
+
                                 CLEAR_HELP();
-                                IVText.TheIVText.ReplaceTextOfTextLabel("TM_2_21", "~s~~r~You cannot carry any more pills!");
-                                PRINT_HELP("TM_2_21");
                             }
-                            else if (pMoney < pillData[pillIndex].Price)
+
+                            else if (IS_CONTROL_JUST_PRESSED(2, (int)GameKey.NavRight))
                             {
+                                if (IS_THIS_HELP_MESSAGE_BEING_DISPLAYED("TM_2_21") || IS_THIS_HELP_MESSAGE_BEING_DISPLAYED("TM_2_22"))
+                                    CLEAR_HELP();
+                                if (pillIndex < pillData.Count - 1)
+                                    pillIndex++;
+                                else
+                                    pillIndex = 0;
+
                                 CLEAR_HELP();
-                                IVText.TheIVText.ReplaceTextOfTextLabel("TM_2_22", "~s~~r~You don't have enough money!");
-                                PRINT_HELP("TM_2_22");
                             }
                         }
-
-                        else if (IS_CONTROL_JUST_PRESSED(2, (int)GameKey.NavLeft))
-                        {
-                            if (IS_THIS_HELP_MESSAGE_BEING_DISPLAYED("TM_2_21") || IS_THIS_HELP_MESSAGE_BEING_DISPLAYED("TM_2_22"))
-                                CLEAR_HELP();
-                            if (pillIndex > 0)
-                                pillIndex--;
-                            else
-                                pillIndex = pillData.Count - 1;
-
-                            CLEAR_HELP();
-                        }
-
-                        else if (IS_CONTROL_JUST_PRESSED(2, (int)GameKey.NavRight))
-                        {
-                            if (IS_THIS_HELP_MESSAGE_BEING_DISPLAYED("TM_2_21") || IS_THIS_HELP_MESSAGE_BEING_DISPLAYED("TM_2_22"))
-                                CLEAR_HELP();
-                            if (pillIndex < pillData.Count - 1)
-                                pillIndex++;
-                            else
-                                pillIndex = 0;
-
-                            CLEAR_HELP();
-                        }
+                        break;
                     }
-                    break;
                 }
             }
+            
             if (IS_THIS_HELP_MESSAGE_BEING_DISPLAYED("TM_2_20") && !isAtPharm)
                 CLEAR_HELP();
         }
