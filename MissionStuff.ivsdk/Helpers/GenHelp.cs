@@ -1,5 +1,6 @@
 ﻿using CCL.GTAIV;
 using IVSDKDotNet;
+using IVSDKDotNet.Enums;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -34,11 +35,11 @@ namespace MissionStuff.ivsdk.Helpers
 
             return inventory;
         }
-        public static Dictionary<int, int> GetWeaponAmmoCounts()
+        public static Dictionary<int, int> GetWeaponAmmoCounts(bool IncludeMelee)
         {
             Dictionary<int, int> ammoCounts = new Dictionary<int, int>();
 
-            foreach (int weapon in GetWeaponInventory(false))
+            foreach (int weapon in GetWeaponInventory(IncludeMelee))
             {
                 GET_AMMO_IN_CHAR_WEAPON(Main.PlayerPed.GetHandle(), (int)weapon, out int ammo);
                 ammoCounts[weapon] = ammo;

@@ -388,9 +388,6 @@ namespace MissionStuff.ivsdk.MissionChanges
 
             else if (IS_SCREEN_FADED_IN())
             {
-                if (!IS_FONT_LOADED(4))
-                    LOAD_TEXT_FONT(4);
-
                 int currTime = (int)((fTimer + 4000) - Main.gTimer);
 
                 if (currTime > 0)

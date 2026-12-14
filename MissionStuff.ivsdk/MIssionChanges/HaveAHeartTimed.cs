@@ -3,6 +3,7 @@ using CCL.GTAIV;
 using IVSDKDotNet;
 using IVSDKDotNet.Enums;
 using IVSDKDotNet.Native;
+using MissionStuff.ivsdk.Helpers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -55,11 +56,8 @@ namespace MissionStuff.ivsdk
                 }
                 else if (startTime)
                 {
-                    //if (IS_THIS_PRINT_BEING_DISPLAYED("EB4X01", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
-                        //IVGame.ShowSubtitleMessage(newMessage, 5000);
                     if (LOCATE_CHAR_IN_CAR_3D(Main.PlayerHandle, 1223.573f, 694.0489f, 39.02f, 2.5f, 2.5f, 2.5f, false))
                         startTime = false;
-                    //IVGame.ShowSubtitleMessage(gTimer.ToString() + "  " + (fTimer + timeLimit).ToString());
 
                     if (!HAS_MODEL_LOADED(GET_HASH_KEY("p_water_tow_2")))
                         REQUEST_MODEL(GET_HASH_KEY("p_water_tow_2"));
@@ -67,9 +65,6 @@ namespace MissionStuff.ivsdk
                     if (Main.gTimer >= fTimer + timeLimit)
                     {
                         IVGame.ShowSubtitleMessage("~s~The doctor is out. ~y~Dispose of the bodies~s~ some other way.", 5000);
-
-                        //CREATE_OBJECT(GET_HASH_KEY("p_water_tow_2"), 1223.573f, 694.0489f, 34.02f, out objHandle, true);
-                        //FREEZE_OBJECT_POSITION(objHandle, true);
                         
                         noDoctor = true;
                         startTime = false;
@@ -81,12 +76,12 @@ namespace MissionStuff.ivsdk
                         hasWarned = true;
                     }
                 }
-                if (noDoctor && !tpThePlayer)
+                if (noDoctor)
                 {
-                    if (IS_CHAR_SITTING_IN_ANY_CAR(Main.PlayerHandle) && LOCATE_CHAR_IN_CAR_3D(Main.PlayerHandle, 1223.573f, 694.0489f, 34.02f, 10.0f, 10.0f ,10.0f, false) && IS_CAR_A_MISSION_CAR(pVeh))
+                    BlipHelper.HideBlip((uint)eBlipType.BLIP_TYPE_COORD, -1);
+                    if (!tpThePlayer && IS_CHAR_SITTING_IN_ANY_CAR(Main.PlayerHandle) && LOCATE_CHAR_IN_CAR_3D(Main.PlayerHandle, 1223.573f, 694.0489f, 34.02f, 10.0f, 10.0f ,10.0f, false) && IS_CAR_A_MISSION_CAR(pVeh))
                     {
                         SET_PLAYER_CONTROL(Main.PlayerIndex, false);
-                        //FREEZE_CAR_POSITION(pVeh, true);
 
                         DO_SCREEN_FADE_OUT(1000);
                         tpThePlayer = true;
@@ -94,7 +89,6 @@ namespace MissionStuff.ivsdk
                 }
                 if (tpThePlayer && IS_SCREEN_FADED_OUT())
                 {
-                    //FREEZE_CAR_POSITION(pVeh, false);
                     SET_CAR_COORDINATES(pVeh, 1197.220f, 702.707f, 35.570f);
                     SET_CAR_HEADING(pVeh, 90);
                     SET_PLAYER_CONTROL(Main.PlayerIndex, true);
@@ -105,8 +99,6 @@ namespace MissionStuff.ivsdk
             }
             else
             {
-                //DELETE_OBJECT(ref objHandle);
-
                 noDoctor = false;
                 hasWarned = false;
                 startTime = false;

@@ -42,7 +42,7 @@ namespace MissionStuff.ivsdk
                 if (HAS_CHAR_BEEN_ARRESTED(Main.PlayerHandle) && !playerArrested)
                 {
                     GenHelp.GetWeaponInventory(true);
-                    GenHelp.GetWeaponAmmoCounts();
+                    GenHelp.GetWeaponAmmoCounts(true);
                     playerArrested = true;
                 }
                 else if (playerArrested && !HAS_CHAR_BEEN_ARRESTED(Main.PlayerHandle) && IS_SCREEN_FADING_IN())

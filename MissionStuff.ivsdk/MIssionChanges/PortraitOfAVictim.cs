@@ -41,6 +41,7 @@ namespace MissionStuff.ivsdk.MissionChanges
         private static uint fTimer;
         private static int bossPed;
         private static int currAlivePed;
+        private static uint radarMode;
         //private static int driverPed;
         private static List<int> pedList = new List<int>();
 
@@ -503,6 +504,8 @@ namespace MissionStuff.ivsdk.MissionChanges
         }
         private static void ProcessCutscene()
         {
+            if (missionStage >= 8 && missionStage <= 11)
+                IVMenuManager.RadarMode = 0;
             // Fade out.
             if (missionStage == 1)
             {
@@ -554,7 +557,7 @@ namespace MissionStuff.ivsdk.MissionChanges
 
                 soundID = GET_SOUND_ID();
                 PLAY_SOUND_FROM_POSITION(soundID, "AMBIENT_HORNS_REGULAR_SIRENS_COP_SIREN_LOOP", 1094.088f, 621.143f, 38.124f);
-                
+
                 DO_SCREEN_FADE_IN(1000);
                 GET_GAME_TIMER(out fTimer);
 
@@ -580,7 +583,7 @@ namespace MissionStuff.ivsdk.MissionChanges
                 SET_CAR_ON_GROUND_PROPERLY(playerCar);
                 WARP_CHAR_INTO_CAR(Main.PlayerHandle, playerCar);
                 _TASK_CAR_MISSION_COORS_TARGET_NOT_AGAINST_TRAFFIC(Main.PlayerHandle, playerCar, 1095.369f, 295.624f, 31.060f, 4, 10.0f, 1, 5, 10);
-                
+
                 SET_CAR_FORWARD_SPEED(playerCar, 10);
 
                 CLEAR_AREA_OF_CARS(1147.378f, 482.162f, 28.608f, 50.0f);
@@ -589,19 +592,23 @@ namespace MissionStuff.ivsdk.MissionChanges
 
                 missionStage++;
             }
-            // Cam angle switch. Create attackers.
+            // End cutscene.
             else if (missionStage == 7 && Main.gTimer > fTimer + 5000)
             {
                 STOP_SOUND(soundID);
+                RELEASE_SOUND_ID(soundID);
+                IVText.TheIVText.ReplaceTextOfTextLabel("TM_2_29", "~s~Call ULP to inform him of Dimayev's escape.");
+                
+                DO_SCREEN_FADE_OUT(1000);
+                radarMode = IVMenuManager.RadarMode;
 
+                missionStage++;
+            }
+            // Create attackers. Teleport car.
+            else if (missionStage == 8 && IS_SCREEN_FADED_OUT())
+            {
                 SET_CAR_COORDINATES(playerCar, 1108.428f, 384.504f, 29.378f);
-                SET_CAR_FORWARD_SPEED(playerCar, 10);
-                ATTACH_CAM_TO_VEHICLE(cam1, playerCar);
-                SET_CAM_FOV(cam1, 60);
-                SET_CAM_ATTACH_OFFSET_IS_RELATIVE(cam1, true);
-                SET_CAM_ATTACH_OFFSET(cam1, -1.2f, -0.4f, 1.0f);
-                POINT_CAM_AT_VEHICLE(cam1, playerCar);
-                MARK_CAR_AS_NO_LONGER_NEEDED(playerCar);
+                SET_CAR_FORWARD_SPEED(playerCar, 15);
 
                 CLEAR_AREA_OF_CARS(1108.428f, 384.504f, 29.378f, 50.0f);
 
@@ -626,11 +633,6 @@ namespace MissionStuff.ivsdk.MissionChanges
                 CREATE_CHAR_AS_PASSENGER(attackCars[1], (int)ePedType.PED_TYPE_CIV_MALE, GET_HASH_KEY_2("m_m_gru2_lo_02"), (uint)VehicleSeat.RightFront, out attackPeds[3]);
                 SET_CHAR_RELATIONSHIP_GROUP(attackPeds[3], (int)eRelationshipGroup.RELATIONSHIP_GROUP_MISSION_2);
 
-                GIVE_WEAPON_TO_CHAR(attackPeds[0], 12, 40000, true);
-                GIVE_WEAPON_TO_CHAR(attackPeds[1], 12, 40000, true);
-                GIVE_WEAPON_TO_CHAR(attackPeds[2], 12, 40000, true);
-                GIVE_WEAPON_TO_CHAR(attackPeds[3], 12, 40000, true);
-
                 SET_CHAR_WILL_USE_CARS_IN_COMBAT(attackPeds[0], true);
                 SET_CHAR_WILL_USE_CARS_IN_COMBAT(attackPeds[1], true);
                 SET_CHAR_WILL_USE_CARS_IN_COMBAT(attackPeds[2], true);
@@ -645,59 +647,46 @@ namespace MissionStuff.ivsdk.MissionChanges
                 REMOVE_CAR_WINDOW(attackCars[0], (int)eVehicleWindow.VEHICLE_WINDOW_RF);
                 REMOVE_CAR_WINDOW(attackCars[1], (int)eVehicleWindow.VEHICLE_WINDOW_RF);
 
-                GET_GAME_TIMER(out fTimer);
+                CLEAR_CHAR_TASKS(Main.PlayerHandle);
 
-                missionStage++;
-            }
-            // Player brings up phone, about to call ULP.
-            // Attackers shoot at player car.
-            else if (missionStage == 8 && Main.gTimer > fTimer + 500)
-            {
-                PLAY_SOUND_FRONTEND(soundID, "PHONE_PRESS_KEY_SPEED");
-                _TASK_SHOOT_AT_CHAR(attackPeds[1], Main.PlayerHandle, 1000, (int)5);
-
-                CREATE_OBJECT_NO_OFFSET(GET_HASH_KEY("cj_mobile_hand_1"), 0, 0, 0, out phoneProp, true);
-                ATTACH_OBJECT_TO_PED(phoneProp, Main.PlayerHandle, (int)eBone.BONE_RIGHT_HAND, Vector3.Zero, Vector3.Zero, 1);
-
-                _TASK_PLAY_ANIM_SECONDARY_IN_CAR(Main.PlayerHandle, "cellphone_text", "cellphone", 4.0f, 0, 0, 1, 0, -1);
-
-                GET_GAME_TIMER(out fTimer);
-                missionStage++;
-            }
-            // Cam interps to game cam.
-            else if (missionStage == 9 && Main.gTimer > fTimer + 750)
-            {
-                SET_INTERP_FROM_SCRIPT_TO_GAME(true, 1500);
+                DESTROY_ALL_CAMS();
                 ACTIVATE_SCRIPTED_CAMS(false, false);
 
-                GET_GAME_TIMER(out fTimer);
-                missionStage++;
-            }
-            // Player brings down phone.
-            else if (missionStage == 10 && Main.gTimer > fTimer + 250)
-            {
-                PLAY_SOUND_FRONTEND(soundID, "FRONTEND_GAME_PHONE_DIAL_HANG_UP");
+                DO_SCREEN_FADE_IN(1000);
 
-                CANCEL_CURRENTLY_PLAYING_AMBIENT_SPEECH(Main.PlayerHandle);
-                IVText.TheIVText.ReplaceTextOfTextLabel("TM_2_29", "~s~Dimayev has returned with ~r~reinforcements, ~s~make him regret that decision.");
-                SAY_AMBIENT_SPEECH(Main.PlayerHandle, "IN_COVER_DODGE_BULLETS", true, false, 0);
-                SET_CHAR_ANIM_CURRENT_TIME(Main.PlayerHandle, "cellphone", "cellphone_text", 0.8f);
                 GET_GAME_TIMER(out fTimer);
-                missionStage++;
-            }
-            // Delete phone prop then wait for cam to interp.
-            else if (missionStage == 11 && Main.gTimer > fTimer + 500)
-            {
-                RELEASE_SOUND_ID(soundID);
 
-                DELETE_OBJECT(ref phoneProp);
-                GET_GAME_TIMER(out fTimer);
                 missionStage++;
             }
             // Gameplay starts.
-            else if (missionStage == 12 && Main.gTimer > fTimer + 750)
+            else if (missionStage == 9)
             {
-                PRINT_NOW("TM_2_29", 5000, true);
+                SET_CAR_FORWARD_SPEED(playerCar, 15);
+                MARK_CAR_AS_NO_LONGER_NEEDED(playerCar);
+
+                CLEAR_AREA_OF_CARS(1108.428f, 384.504f, 29.378f, 50.0f);
+
+                SET_PLAYER_CONTROL(Main.PlayerIndex, true);
+
+                missionStage++;
+            }
+            // Fake out. Player instructed to call ULP.
+            else if (missionStage == 10 && IS_SCREEN_FADED_IN())
+            {
+                PRINT_NOW("TM_2_29", 3000, true);
+
+                GET_GAME_TIMER(out fTimer);
+
+                missionStage++;
+            }
+            // Gameplay starts.
+            else if (missionStage == 11 && Main.gTimer > fTimer + 1000)
+            {
+                GIVE_WEAPON_TO_CHAR(attackPeds[0], 12, 40000, true);
+                GIVE_WEAPON_TO_CHAR(attackPeds[1], 12, 40000, true);
+                GIVE_WEAPON_TO_CHAR(attackPeds[2], 12, 40000, true);
+                GIVE_WEAPON_TO_CHAR(attackPeds[3], 12, 40000, true);
+
                 SET_CHAR_RELATIONSHIP(attackPeds[0], (int)eRelationship.RELATIONSHIP_HATE, (int)eRelationshipGroup.RELATIONSHIP_GROUP_PLAYER);
                 SET_CHAR_RELATIONSHIP(attackPeds[1], (int)eRelationship.RELATIONSHIP_HATE, (int)eRelationshipGroup.RELATIONSHIP_GROUP_PLAYER);
                 SET_CHAR_RELATIONSHIP(attackPeds[2], (int)eRelationship.RELATIONSHIP_HATE, (int)eRelationshipGroup.RELATIONSHIP_GROUP_PLAYER);
@@ -706,14 +695,21 @@ namespace MissionStuff.ivsdk.MissionChanges
                 CLEAR_CHAR_TASKS(attackPeds[0]);
                 CLEAR_CHAR_TASKS(attackPeds[2]);
 
-                CLEAR_CHAR_TASKS(Main.PlayerHandle);
+                IVText.TheIVText.ReplaceTextOfTextLabel("TM_2_27", "~s~Dimayev has returned with ~r~reinforcements, ~s~make him regret that decision.");
 
-                DESTROY_ALL_CAMS();
-                ACTIVATE_SCRIPTED_CAMS(false, false);
+                GET_GAME_TIMER(out fTimer);
+
+                missionStage++;
+            }
+            else if (missionStage == 12 && Main.gTimer > fTimer + 2000)
+            {
+                IVMenuManager.RadarMode = radarMode;
                 DISPLAY_RADAR(true);
                 DISPLAY_HUD(true);
 
-                SET_PLAYER_CONTROL(Main.PlayerIndex, true);
+                PRINT_NOW("TM_2_27", 5000, true);
+                SAY_AMBIENT_SPEECH(Main.PlayerHandle, "IN_COVER_DODGE_BULLETS", true, false, 0);
+
                 missionStage++;
             }
         }

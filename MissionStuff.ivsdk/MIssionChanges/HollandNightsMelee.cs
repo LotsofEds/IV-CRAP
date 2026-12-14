@@ -335,7 +335,7 @@ namespace MissionStuff.ivsdk
                 if (removeWeapons)
                 {
                     inventory = GenHelp.GetWeaponInventory(fistOnly ? true : false);
-                    ammo = GenHelp.GetWeaponAmmoCounts();
+                    ammo = GenHelp.GetWeaponAmmoCounts(fistOnly ? true : false);
 
                     if (fistOnly)
                         REMOVE_ALL_CHAR_WEAPONS(Main.PlayerHandle);
@@ -439,9 +439,7 @@ namespace MissionStuff.ivsdk
                 }
             }
             else if (IS_THIS_HELP_MESSAGE_BEING_DISPLAYED("TM_2_26"))
-            {
                 CLEAR_HELP();
-            }
 
             if (teleportNow)
                 TeleportToSafeLoc();

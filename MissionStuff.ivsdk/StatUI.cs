@@ -16,10 +16,10 @@ namespace MissionStuff.ivsdk
             if (NativeControls.IsGameKeyPressed(0, GameKey.RadarZoom) && SimpleMenu.CurrentMenu == null)
             {
                 float boxSize = 0;
-                float boxPos = 0.70f;
-                float sleepOff = 0.70f;
-                float thirstOff = 0.685f;
-                float pillOff = 0.70f;
+                float boxPos = 0.65f;
+                float sleepOff = 0.65f;
+                float thirstOff = 0.635f;
+                float pillOff = 0.65f;
 
                 if (Main.sleepEnable)
                 {

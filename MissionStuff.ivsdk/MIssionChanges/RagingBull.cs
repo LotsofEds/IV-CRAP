@@ -62,49 +62,10 @@ namespace MissionStuff.ivsdk
         {
             if (NativeGame.IsScriptRunning("vlad1"))
             {
-                // Request the SON model.
-                if (!HAS_MODEL_LOADED(GET_HASH_KEY(sonModel)))
-                    REQUEST_MODEL(GET_HASH_KEY(sonModel));
-                if (!HAS_MODEL_LOADED(GET_HASH_KEY("m_m_porient_01")))
-                    REQUEST_MODEL(GET_HASH_KEY("m_m_porient_01"));
-                if (!HAVE_ANIMS_LOADED("missbrian_3"))
-                    REQUEST_ANIMS("missbrian_3");
-                if (!HAVE_ANIMS_LOADED("move_combat_strafe"))
-                    REQUEST_ANIMS("move_combat_strafe");
-
-                // Get the unc model variation.
-                foreach (var ped in PedHelper.PedHandles)
-                {
-                    int pedHandle = ped.Value;
-                    if (!DOES_CHAR_EXIST(pedHandle))
-                        continue;
-                    if (!IS_PED_A_MISSION_PED(pedHandle))
-                        continue;
-                    if (pedHandle == Main.PlayerHandle)
-                        continue;
-                    if (pedHandle == uncPed)
-                        continue;
-
-                    GET_CHAR_MODEL(pedHandle, out uint pModel);
-                    if (pModel == GET_HASH_KEY("m_m_porient_01"))
-                    {
-                        for (int p = 0; p < 3; p++)
-                        {
-                            drawArray[p] = GET_CHAR_DRAWABLE_VARIATION(pedHandle, p);
-                            texArray[p] = GET_CHAR_TEXTURE_VARIATION(pedHandle, (uint)p);
-                        }
-                    }
-                }
-
-                if (missionStage < 12)
-                {
-                    IVText.TheIVText.ReplaceTextOfTextLabel("V1_COMMAND_07", " ");
-                    if (IS_THIS_PRINT_BEING_DISPLAYED("V1_COMMAND_07", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
-                    {
-                        CLEAR_PRINTS();
-                        CLEAR_BRIEF();
-                    }
-                }
+                RequestModels();
+                GetShopPedVar();
+                ProcessHideInitPrint();
+                ProcessHideBlip();
 
                 // Check if window smashed.
                 if (missionStage <= 0 && (IS_NON_FRAG_OBJECT_SMASHED(1280.80f, 399.60f, 22.80f, 1.0f, (unchecked((uint)(-518173288))))
@@ -369,6 +330,64 @@ namespace MissionStuff.ivsdk
                 UnInit();
                 missionStage = 0;
             }
+        }
+        private static void RequestModels()
+        {
+            // Request the SON model.
+            if (!HAS_MODEL_LOADED(GET_HASH_KEY(sonModel)))
+                REQUEST_MODEL(GET_HASH_KEY(sonModel));
+            if (!HAS_MODEL_LOADED(GET_HASH_KEY("m_m_porient_01")))
+                REQUEST_MODEL(GET_HASH_KEY("m_m_porient_01"));
+            if (!HAVE_ANIMS_LOADED("missbrian_3"))
+                REQUEST_ANIMS("missbrian_3");
+            if (!HAVE_ANIMS_LOADED("move_combat_strafe"))
+                REQUEST_ANIMS("move_combat_strafe");
+        }
+        private static void GetShopPedVar()
+        {
+            // Get the unc model variation.
+            foreach (var ped in PedHelper.PedHandles)
+            {
+                int pedHandle = ped.Value;
+                if (!DOES_CHAR_EXIST(pedHandle))
+                    continue;
+                if (!IS_PED_A_MISSION_PED(pedHandle))
+                    continue;
+                if (pedHandle == Main.PlayerHandle)
+                    continue;
+                if (pedHandle == uncPed)
+                    continue;
+
+                GET_CHAR_MODEL(pedHandle, out uint pModel);
+                if (pModel == GET_HASH_KEY("m_m_porient_01"))
+                {
+                    for (int p = 0; p < 3; p++)
+                    {
+                        drawArray[p] = GET_CHAR_DRAWABLE_VARIATION(pedHandle, p);
+                        texArray[p] = GET_CHAR_TEXTURE_VARIATION(pedHandle, (uint)p);
+                    }
+                }
+            }
+        }
+        private static void ProcessHideInitPrint()
+        {
+            if (missionStage >= 12)
+                return;
+
+            IVText.TheIVText.ReplaceTextOfTextLabel("V1_COMMAND_07", " ");
+            if (IS_THIS_PRINT_BEING_DISPLAYED("V1_COMMAND_07", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
+            {
+                CLEAR_PRINTS();
+                CLEAR_BRIEF();
+            }
+        }
+        private static void ProcessHideBlip()
+        {
+            if (missionStage >= 10 && missionStage <= 12)
+                BlipHelper.HideBlip((uint)eBlipType.BLIP_TYPE_COORD, -1);
+            else if (missionStage > 12)
+                BlipHelper.UnhideBlip((uint)eBlipType.BLIP_TYPE_COORD, (uint)eBlipDisplay.BLIP_DISPLAY_ARROW_AND_MAP);
+            //BlipHelper.HideBlipAtCoord(new Vector3(921.330f, -487.0745f, 14.258f));
         }
     }
 }

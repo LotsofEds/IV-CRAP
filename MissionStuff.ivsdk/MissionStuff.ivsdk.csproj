@@ -59,6 +59,7 @@
     <Compile Include="Carmageddon.cs" />
     <Compile Include="FoodItems.cs" />
     <Compile Include="FoodMenu.cs" />
+    <Compile Include="Helpers\BlipHelper.cs" />
     <Compile Include="Helpers\GenHelp.cs" />
     <Compile Include="Insomnia.cs" />
     <Compile Include="MissionChanges\BuoysAhoy.cs" />
@@ -80,10 +81,12 @@
     <Compile Include="KikiAbility.cs" />
     <Compile Include="Main.cs" />
     <Compile Include="MissionChanges\HaveAHeartTimed.cs" />
+    <Compile Include="MissionChanges\ItsLikeSpeed.cs" />
     <Compile Include="MissionChanges\MasterBaiter.cs" />
     <Compile Include="MissionChanges\NiksteinFiles.cs" />
     <Compile Include="Helpers\ObjectHelper.cs" />
     <Compile Include="MissionChanges\ParkourSideAct.cs" />
+    <Compile Include="MissionChanges\PaybackTime.cs" />
     <Compile Include="MissionChanges\PortraitOfAVictim.cs" />
     <Compile Include="MissionChanges\StreetScatter.cs" />
     <Compile Include="MissionChanges\YesWayOnTheSubway.cs" />

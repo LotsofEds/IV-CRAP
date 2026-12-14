@@ -1,6 +1,7 @@
 ﻿using CCL.GTAIV;
 using IVSDKDotNet;
 using IVSDKDotNet.Enums;
+using MissionStuff.ivsdk.Helpers;
 using MissionStuff.ivsdk.MissionChanges;
 using System;
 using System.Collections;
@@ -73,6 +74,7 @@ namespace MissionStuff.ivsdk
         public static bool portraitOfAVictimEnable;
         public static bool streetScatterEnable;
         public static bool gracieBlockadeEnable;
+        public static bool speedMissionEnable;
 
         // SettingsFileShit
         public static SettingsFile mainSettings;
@@ -168,6 +170,7 @@ namespace MissionStuff.ivsdk
             GracieBlockade.UnInit();
             StreetScatter.UnInit();
             ParkourSideAct.UnInit();
+            ItsLikeSpeed.UnInit();
             //CleanGetaway.UnInit();
         }
         private void Main_Initialized(object sender, EventArgs e)
@@ -267,6 +270,8 @@ namespace MissionStuff.ivsdk
                 GracieBlockade.Init(Settings);
             if (streetScatterEnable)
                 StreetScatter.Init(Settings);
+            if (speedMissionEnable)
+                ItsLikeSpeed.Init(Settings);
             //CleanGetaway.Init(Settings);
             //GetGlobals.Init();
         }
@@ -318,6 +323,7 @@ namespace MissionStuff.ivsdk
             portraitOfAVictimEnable = settings.GetBoolean("PURSUIT OF A KILLER", "Enable", false);
             streetScatterEnable = settings.GetBoolean("STREET SCATTER", "Enable", false);
             gracieBlockadeEnable = settings.GetBoolean("GRACEFUL DETOUR", "Enable", false);
+            speedMissionEnable = settings.GetBoolean("IT'S UNFINISHED, IT'S LIKE SPEED!", "Enable", false);
 
             menuKey = settings.GetInteger("MAIN", "MenuKey", 0);
         }
@@ -346,6 +352,8 @@ namespace MissionStuff.ivsdk
             PedHelper.GrabAllPeds();
             VehHelper.GrabAllVehicles();
             ObjectHelper.GrabAllObjs();
+            BlipHelper.GetBlipPool();
+            //IVGame.ShowSubtitleMessage(BlipHelper.BlipHandles.Count.ToString());
 
             ProcessMenu();
 
@@ -442,6 +450,8 @@ namespace MissionStuff.ivsdk
                 StreetScatter.Tick();
             if (parkourEnable)
                 ParkourSideAct.Tick();
+            if (speedMissionEnable)
+                ItsLikeSpeed.Tick();
             //CleanGetaway.Tick();
 
             ProcessSleep();
